@@ -1,0 +1,40 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Перевірка полів запису під час створення й редагування.
+    function validPost(data) {
+      return data.title is string
+        && data.title.size() > 0
+        && data.title.size() <= 80
+        && data.text is string
+        && data.text.size() <= 1000;
+    }
+
+    match /posts/{postId} {
+      // Читати записи може лише той, хто увійшов.
+      allow read: if request.auth != null;
+
+      // Створити запис можна лише від свого імені.
+      allow create: if request.auth != null
+        && request.resource.data.ownerId == request.auth.uid
+        && validPost(request.resource.data);
+
+      // Змінювати може лише автор, і ownerId міняти не можна.
+      allow update: if request.auth != null
+        && request.auth.uid == resource.data.ownerId
+        && request.resource.data.ownerId == resource.data.ownerId
+        && validPost(request.resource.data);
+
+      // Видаляти може лише автор.
+      allow delete: if request.auth != null
+        && request.auth.uid == resource.data.ownerId;
+    }
+
+    // Усе інше закрито.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

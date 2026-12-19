@@ -1,0 +1,19 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Фото записів: users/<uid>/posts/<файл>
+    match /users/{userId}/posts/{fileName} {
+      // Переглядати фото може будь-який автентифікований користувач.
+      allow read: if request.auth != null;
+      // Завантажувати й видаляти лише у свою папку,
+      // тільки зображення до 5 МБ.
+      allow create: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.size < 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+      allow delete: if request.auth != null
+        && request.auth.uid == userId;
+    }
+  }
+}
