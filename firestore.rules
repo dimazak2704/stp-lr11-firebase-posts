@@ -24,7 +24,8 @@ service cloud.firestore {
       // Змінювати може лише автор, і ownerId міняти не можна.
       allow update: if request.auth != null
         && request.auth.uid == resource.data.ownerId
-        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.ownerId
+             == resource.data.ownerId
         && validPost(request.resource.data);
 
       // Видаляти може лише автор.

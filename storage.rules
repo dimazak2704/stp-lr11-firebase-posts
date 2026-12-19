@@ -4,7 +4,7 @@ service firebase.storage {
   match /b/{bucket}/o {
     // Фото записів: users/<uid>/posts/<файл>
     match /users/{userId}/posts/{fileName} {
-      // Переглядати фото може будь-який автентифікований користувач.
+      // Переглядати фото може будь-хто, хто увійшов.
       allow read: if request.auth != null;
       // Завантажувати й видаляти лише у свою папку,
       // тільки зображення до 5 МБ.
