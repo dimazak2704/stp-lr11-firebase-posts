@@ -51,8 +51,8 @@ class _PostFormScreenState extends State<PostFormScreen> {
   Future<void> _pickPhoto() async {
     final picked = await (widget.picker ?? ImagePicker()).pickImage(
       source: ImageSource.gallery,
-      maxWidth: 1600,
-      imageQuality: 85,
+      maxWidth: 2560,
+      imageQuality: 90,
     );
     if (picked != null) setState(() => _photo = File(picked.path));
   }
